@@ -44,6 +44,6 @@ node test-core.cjs
 - 참돔 참고 사진: https://shop.tsukiji-fish-market.com/products/japanese-fish-special
 - 광어 참고 사진: https://restaurant.surfjapan.net/ingredient_detail.php?cate=pmenuingredientbank&idx=66&poi_no=346500
 - 농어 참고 사진: https://tokyogrown.jp/product/detail?id=571333
-- 아이콘: Lucide (ISC)
+- 아이콘: Lucide 1.8.0 ([라이선스 고지](dist/assets/lucide.LICENSE))
 
 사진은 시연 참고용입니다. 실제 운영 전 매장 촬영 사진 또는 적절히 이용 허락된 이미지로 교체해야 합니다.
