@@ -1,0 +1,6 @@
+qa-output/
+*.zip
+.openai/
+.env
+.env.*
+!.env.example

@@ -1,0 +1,33 @@
+.arrival-section{margin:0 0 30px;padding:22px 0;border-block:1px solid var(--line)}
+.arrival-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.arrival-heading h2{font-size:20px}
+.arrival-heading p{font-size:13px;color:var(--muted);margin-top:5px}
+.arrival-totals{display:grid;grid-template-columns:1fr 1fr;max-width:560px;margin:20px 0;border-block:1px solid var(--line)}
+.arrival-totals>div{padding:14px 20px 14px 0}
+.arrival-totals>div+div{padding-left:20px;border-left:1px solid var(--line)}
+.arrival-totals small{display:block;color:var(--muted);font-size:12px}
+.arrival-totals strong{display:block;margin-top:5px;font-size:24px;font-variant-numeric:tabular-nums}
+.arrival-totals strong small{display:inline;margin-left:5px;font-size:13px}
+.arrival-section details{max-width:760px}
+.arrival-section summary{cursor:pointer;font-size:14px;font-weight:700;padding:8px 0}
+.arrival-section .table-wrap{margin-top:8px;max-height:360px;overflow:auto}
+.arrival-section table tfoot{position:sticky;bottom:0;background:#f1f5f3}
+.arrival-section .field-caption{margin-top:12px}
+.arrival-original{margin-top:10px}
+.arrival-original>a{display:block;width:min(100%,420px);padding:10px;border:1px solid var(--line);background:#fff}
+.arrival-original img{display:block;width:100%;height:auto;max-height:75vh;object-fit:contain;object-position:top}
+.arrival-meta{max-width:560px}
+.arrival-edit input{min-width:120px;text-align:right}
+.arrival-edit td{padding:7px 12px}
+.arrival-edit tfoot{background:#f1f5f3}
+.fish-tag{width:88mm;min-height:52mm;border:1px dashed #555;padding:6mm;color:#111;font-family:Arial,sans-serif}
+.fish-tag .tag-id{display:inline-block;font-size:13pt;border:1px solid #111;padding:1mm 2mm}
+.fish-tag h1{margin:3mm 0;font-size:21pt}
+.fish-tag dl{margin:0}
+.fish-tag dl>div{display:flex;justify-content:space-between;border-top:1px solid #bbb;padding:1.5mm 0;font-size:12pt}
+.fish-tag dt{color:#444}.fish-tag dd{margin:0;font-weight:700}
+.fish-tag>p{margin-top:3mm;font-size:8pt;color:#555}
+@media(max-width:740px){.arrival-section{padding:18px 0}.arrival-heading{align-items:flex-start}.arrival-heading h2{font-size:18px}.arrival-totals strong{font-size:21px}.arrival-section .table-wrap{max-height:300px}.arrival-edit input{min-width:92px;padding:8px 6px}.arrival-edit td{padding:7px 8px}}
+@media print{body.tag-printing>*:not(#print-area){display:none!important}body.tag-printing #print-area{display:block!important}body.tag-printing #print-area[hidden]{display:block!important}body.tag-printing .fish-tag{margin:0;border:1px dashed #777}@page{size:100mm 65mm;margin:3mm}}
+.handoff-status{display:flex;align-items:center;gap:4px;margin-top:4px;color:#087b67;font-size:12px;font-weight:700;line-height:1.5}.handoff-status svg{width:14px;height:14px}
+.mini-photo-fallback{display:grid;place-items:center;color:#6b837b;background:#edf3f0;border-radius:4px;mix-blend-mode:normal}.mini-photo-fallback svg{width:24px;height:24px}
