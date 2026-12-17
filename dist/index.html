@@ -8,20 +8,22 @@
   <meta name="description" content="노량진 시장 전체 활어 입하량과 테스트 점포 개체 재고 주문 시연">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="storefront.css" media="screen">
   <script defer src="assets/lucide.min.js"></script>
   <script defer src="core.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#app">본문으로 바로가기</a>
   <header class="app-header">
-    <a class="brand" href="#shop" aria-label="테스트 수산 홈"><span class="brand-icon"><i data-lucide="fish"></i></span><span>테스트<span class="brand-sub">수산</span></span></a>
+    <a class="brand" href="#shop" aria-label="테스트 수산 홈"><span class="brand-icon"><i data-lucide="fish"></i></span><span class="brand-wordmark">테스트 수산<small>NORYANGJIN FISH MARKET</small></span></a>
     <nav class="mode-switch" aria-label="화면 선택">
       <button data-mode="shop" class="active"><i data-lucide="shopping-basket"></i><span>생선 주문</span></button>
       <button data-mode="admin"><i data-lucide="store"></i><span>매장 관리</span></button>
     </nav>
-    <div class="header-end"><span class="demo-badge">시연 · 브라우저 저장</span><button class="icon-button" data-action="reset" title="샘플 데이터 초기화" aria-label="샘플 데이터 초기화"><i data-lucide="rotate-ccw"></i></button></div>
+    <div class="header-end"><span class="demo-badge">시연용 매장</span><button class="icon-button" data-action="reset" title="샘플 데이터 초기화" aria-label="샘플 데이터 초기화"><i data-lucide="rotate-ccw"></i></button></div>
   </header>
-  <main id="app"></main>
+  <main id="app" tabindex="-1"></main>
   <footer><span>테스트 수산</span><span>문의전화 000-0000-0000 (임시) · 입하량·주문·재고는 시연 데이터</span><button class="text-button" data-action="credits">이미지 출처</button></footer>
   <div id="print-area" hidden></div>
   <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
