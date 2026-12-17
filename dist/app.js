@@ -5,7 +5,7 @@
   const app = document.getElementById('app');
   const dialog = document.getElementById('modal');
   const content = document.getElementById('modal-content');
-  const ui = { mode: 'shop', tab: 'orders', filter: 'all', species: '', orderFilter: 'all', search: '', settleDate: '', sound: false, warned: new Set(), storageError: false };
+  const ui = { mode: 'shop', tab: 'orders', filter: 'available', species: '', orderFilter: 'all', search: '', settleDate: '', sound: false, warned: new Set(), storageError: false };
   const ARRIVAL_SEED = { date: '2026-12-07', lotCount: 120, rows: [
     ['넙치',1035,840],['양)넙치',350,1800],['농어',325,460],['양)농어',320,730],['참돔',80,100],['양)참돔',2920,3090],['우럭',225,0],['양)우럭',0,20],['감성어',0,100],['참숭어',1200,2420],['점성어',1670,1460],['찰넙치',0,180],['줄돔(국산)',5,3],['줄돔(수입)',0,0],['범돔',220,190],['감성돔(국산)',130,130],['감성돔(수입)',30,20],['벤자리',0,0],['민어',10,130],['도다리',2040,1130],['부시리',5,520],['자바리',20,0],['능성어',100,40],['붉바리',45,40],['줄전갱이',125,110],['방어(국산)',6000,6930],['방어(수입)',10480,12324],['잿방어',0,0],['쥐치',60,0],['전갱이',0,0],['강도다리',20,20],['기타',86,136]
   ] };
@@ -60,6 +60,12 @@
   }
   if (M.expireOrders(state)) persist();
   persist(); ui.settleDate = state.businessDate;
+  function focusSection(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
   function toast(text) {
     const el = document.getElementById('toast'); el.textContent = text; el.classList.add('visible');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('visible'), 4200);
@@ -92,7 +98,7 @@
     const title = lot.paused ? '판매 보류' : occupied === 2 ? '예약 완료' : waiting ? '반반 매칭 중' : '판매 가능';
     const col = lot.paused ? '' : waiting ? 'orange' : occupied === 2 ? '' : 'green';
     const remainingPrice = waiting ? Math.round(lot.grams * lot.rate / 1000) - orders[0].fishPrice : Math.round(lot.grams * lot.rate / 1000);
-    return `<article class="fish-card" data-lot="${lot.id}">
+    return `<article class="fish-card ${available ? 'is-available' : 'is-unavailable'}" data-lot="${lot.id}">
       <div class="fish-picture">${lot.image ? `<img src="${fishImage(lot.image)}" alt="${esc(lot.species)} 샘플 사진" loading="lazy">` : icon('fish')}<span class="fish-code">${lot.id}</span>${badge(title, col)}</div>
       <div class="fish-body"><div class="fish-title"><h3>${esc(lot.species)}</h3><strong>${kg(lot.grams)}kg</strong></div>
       <p class="fish-note">${icon('map-pin')}${esc(lot.tank)}<span>·</span>${lot.date === state.businessDate ? '오늘 입고' : '이월 재고'}</p>
@@ -113,13 +119,20 @@
     const waiting = available.filter(l => M.used(state, l.id) === 1);
     const orders = state.orders.filter(o => o.day === state.businessDate && o.status === 'active');
     const mine = state.orders.filter(o => o.mine).slice().reverse();
-    const filtered = state.inventory.filter(l => !l.paused && (ui.filter === 'all' || (ui.filter === 'waiting' ? M.used(state, l.id) === 1 : M.used(state, l.id) === 2)) && (!ui.species || l.species === ui.species));
-    return heading('오늘의 생선', `${dateLabel(state.businessDate)} · 원물 중량 기준 · 시연용 점포 재고`, `<button data-action="my-orders">${icon('receipt-text')}내 주문 ${mine.length ? `<span class="count">${mine.length}</span>` : ''}</button>`)
-      + marketArrivals()
+    const filtered = state.inventory.filter(l => !l.paused && (ui.filter === 'all' || (ui.filter === 'available' ? M.used(state, l.id) < 2 && !jobFor(l.id) : ui.filter === 'waiting' ? M.used(state, l.id) === 1 : M.used(state, l.id) === 2)) && (!ui.species || l.species === ui.species));
+    return `<section class="shop-hero" aria-labelledby="shop-title">
+        <div class="hero-copy"><p class="eyebrow">${icon('waves')}노량진에서 만나는 오늘의 선택</p>
+          <h1 id="shop-title">한 마리도,<br><span>반 마리도.</span></h1>
+          <p class="hero-description">먹고 싶은 만큼 골라요.<br>손질부터 수령까지, 내 취향에 딱 맞게.</p>
+          <div class="hero-actions"><button class="primary" data-action="browse">오늘의 생선 고르기 ${icon('arrow-down')}</button><button class="hero-order-link" data-action="my-orders">${icon('receipt-text')}내 주문${mine.length ? ` <span class="count">${mine.length}</span>` : ''}</button></div>
+          <p class="hero-date">${icon('calendar-days')}${dateLabel(state.businessDate)}<span>· 시연용 점포 재고</span></p>
+        </div>
+        <div class="hero-visual"><img src="assets/bream.jpg" alt="참돔 참고 사진" fetchpriority="high"><div class="hero-photo-caption"><span>내 취향대로 고르는</span><strong>오늘의 한 접시</strong><small>참돔 참고 사진</small></div><span class="hero-stamp">생선 선택<br><b>01 — 03</b><br>손질 · 수령</span></div>
+      </section>`
       + `<section class="market-strip" aria-label="오늘 현황"><div class="strip-item"><div class="strip-label">${icon('fish')}판매 가능</div><div class="strip-value">${available.length}<small>마리</small></div></div><div class="strip-item"><div class="strip-label">${icon('users')}반반 매칭 대기</div><div class="strip-value">${waiting.length}<small>마리</small></div></div><div class="strip-item"><div class="strip-label">${icon('shopping-bag')}오늘 접수</div><div class="strip-value">${orders.length}<small>건</small></div></div><div class="strip-item"><div class="strip-label">${icon('utensils')}손질비 / kg</div><div class="strip-value">오로시 2,000 · 회 4,000원</div></div></section>
-      <div class="shop-layout"><section class="shop-main"><div class="filter-bar"><div class="tabs" aria-label="판매 상태">${[['all','전체'],['waiting','반반 대기'],['sold','예약 완료']].map(([v,t]) => `<button data-stock-filter="${v}" class="${ui.filter === v ? 'active' : ''}" aria-pressed="${ui.filter === v}">${t}</button>`).join('')}</div><select id="species-filter" aria-label="어종 선택"><option value="">모든 어종</option>${[...new Set(state.inventory.map(l=>l.species))].map(x => `<option ${ui.species === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+      <div class="shop-layout"><section class="shop-main" id="catalog" tabindex="-1" aria-labelledby="catalog-title"><div class="catalog-heading"><div><p class="eyebrow">오늘은 어떤 생선이 좋을까요?</p><h2 id="catalog-title">오늘의 생선</h2></div><span class="catalog-count">${filtered.length}개 상품</span></div><div class="filter-bar"><div class="tabs" aria-label="판매 상태">${[['available','주문 가능'],['waiting','반반 대기'],['all','전체'],['sold','예약 완료']].map(([v,t]) => `<button data-stock-filter="${v}" class="${ui.filter === v ? 'active' : ''}" aria-pressed="${ui.filter === v}">${t}</button>`).join('')}</div><select id="species-filter" aria-label="어종 선택"><option value="">모든 어종</option>${[...new Set(state.inventory.map(l=>l.species))].map(x => `<option ${ui.species === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
       <div class="fish-grid">${filtered.map(stockCard).join('')}</div>${!filtered.length ? empty('해당 조건의 생선이 없습니다.', 'fish') : ''}</section>
-      <aside class="order-aside" id="my-orders"><div class="aside-heading"><h2>내 주문</h2><span class="count">${mine.length}</span></div>${mine.length ? mine.slice(0, 5).map(miniOrder).join('') : empty('아직 접수한 주문이 없습니다.', 'shopping-basket')}${mine.length > 5 ? `<button class="text-button" data-action="all-mine">전체 ${mine.length}건 보기</button>` : ''}<div class="aside-rates"><h3>주문·문의</h3><p>온라인에서 생선, 손질 방식, 방문 수령 시간을 선택하고 요청사항을 남길 수 있습니다.</p><p class="notice gray">문의전화 000-0000-0000 (임시)</p></div></aside></div>`;
+      <aside class="order-aside" id="my-orders" tabindex="-1"><div class="aside-heading"><h2>내 주문</h2><span class="count">${mine.length}</span></div>${mine.length ? mine.slice(0, 5).map(miniOrder).join('') : empty('아직 접수한 주문이 없어요.<br><span>마음에 드는 생선을 골라보세요.</span>', 'shopping-basket')}${mine.length > 5 ? `<button class="text-button" data-action="all-mine">전체 ${mine.length}건 보기</button>` : ''}<div class="order-guide"><h3>주문은 이렇게</h3><ol><li><span>01</span><div><strong>생선과 수량 선택</strong><p>한 마리 또는 반 마리</p></div></li><li><span>02</span><div><strong>원하는 손질 선택</strong><p>오로시 또는 회뜨기</p></div></li><li><span>03</span><div><strong>수령 시간 선택</strong><p>방문수령 또는 당일배송</p></div></li></ol><p class="guide-note">반 마리는 2kg 이상 생선만 가능하며,<br>같은 회차·수령 방식의 짝이 필요해요.</p></div><div class="aside-rates"><h3>${icon('utensils')}손질비 안내</h3><div><span>오로시</span><strong>2,000원 / kg</strong></div><div><span>회뜨기</span><strong>4,000원 / kg</strong></div><p class="field-caption">생선 가격에 손질비가 별도로 더해집니다.</p></div></aside></div><div class="market-reference">${marketArrivals()}</div>`;
   }
   function arrivalTotals() { return arrivals.rows.reduce((t,r)=>({today:t.today+Number(r[1]||0),previous:t.previous+Number(r[2]||0)}),{today:0,previous:0}); }
   function marketArrivals() {
@@ -138,7 +151,7 @@
   function admin() {
     const tabs = [['orders', '주문 관리', 'clipboard-list'], ['inventory', '재고 관리', 'fish'], ['arrivals','시장 입하량','ship'], ['settle', '손질비 정산', 'wallet']];
     return heading('매장 관리', `${dateLabel(state.businessDate)} · ${state.partners.length}개 손질 가게`, clockControl())
-      + `<nav class="admin-nav" aria-label="매장 관리 메뉴">${tabs.map(([v,t,i]) => `<button data-admin-tab="${v}" class="${ui.tab === v ? 'active' : ''}">${icon(i)}${t}</button>`).join('')}</nav>`
+      + `<nav class="admin-nav" aria-label="매장 관리 메뉴">${tabs.map(([v,t,i]) => `<button data-admin-tab="${v}" aria-pressed="${ui.tab === v}" class="${ui.tab === v ? 'active' : ''}">${icon(i)}${t}</button>`).join('')}</nav>`
       + (ui.tab === 'inventory' ? inventory() : ui.tab === 'arrivals' ? arrivalEditor() : ui.tab === 'settle' ? settlement() : orderManagement());
   }
   function dueGroups() {
@@ -263,7 +276,8 @@
       case 'close':dialog.close();break;
       case 'order':openOrder(id);break;
       case 'receipt':receipt(id);break;
-      case 'my-orders':document.getElementById('my-orders')?.scrollIntoView({behavior:'smooth',block:'start'});break;
+      case 'browse':focusSection('catalog');break;
+      case 'my-orders':focusSection('my-orders');break;
       case 'all-mine':openModal('내 주문',state.orders.filter(o=>o.mine).slice().reverse().map(miniOrder).join(''));break;
       case 'add-lot':openAddLot();break;
       case 'print-tag':printTag(id);break;
